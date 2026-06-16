@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planner Sany</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <section id="auth-screen" class="screen centered">
+      <div class="auth-card">
+        <p class="eyebrow">Planner pessoal</p>
+        <h1>Planner Sany</h1>
+        <p class="subtitle">Organize o dia com leveza, clareza e intenção.</p>
+
+        <div id="config-warning" class="warning hidden">
+          Configure o Supabase em <strong>app.js</strong> antes de usar.
+        </div>
+
+        <form id="auth-form" class="form-grid">
+          <label>
+            E-mail
+            <input id="email" type="email" autocomplete="email" required placeholder="seu@email.com" />
+          </label>
+          <label>
+            Senha
+            <input id="password" type="password" autocomplete="current-password" required placeholder="Sua senha" />
+          </label>
+          <button class="primary" type="submit">Entrar</button>
+          <button class="ghost" id="create-account" type="button">Criar minha conta</button>
+        </form>
+        <p class="microcopy">Uso pessoal e privado, com login pelo Supabase.</p>
+      </div>
+    </section>
+
+    <section id="pin-screen" class="screen centered hidden">
+      <div class="auth-card pin-card">
+        <p class="eyebrow">Acesso restrito</p>
+        <h1>Digite o PIN</h1>
+        <p class="subtitle">Esta é uma segunda camada de acesso ao seu planner.</p>
+        <form id="pin-form" class="form-grid">
+          <label>
+            PIN
+            <input id="pin" type="password" inputmode="numeric" maxlength="12" required placeholder="••••••" />
+          </label>
+          <button class="primary" type="submit">Acessar planner</button>
+          <button class="ghost" id="logout-from-pin" type="button">Sair</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="planner-screen" class="screen planner hidden">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Meu Planner</p>
+          <h1>Planner Sany</h1>
+          <p class="subtitle">Organize o dia com leveza, clareza e intenção.</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="ghost" id="prev-week" type="button">Semana anterior</button>
+          <button class="ghost" id="today-btn" type="button">Hoje</button>
+          <button class="ghost" id="next-week" type="button">Próxima semana</button>
+          <button class="primary" id="new-task" type="button">Nova tarefa</button>
+        </div>
+      </header>
+
+      <nav class="view-tabs" aria-label="Visualizações">
+        <button class="tab active" data-view="week" type="button">Semana</button>
+        <button class="tab" data-view="today" type="button">Hoje</button>
+        <button class="tab" data-view="categories" type="button">Categorias</button>
+        <button class="tab" id="toggle-sort" type="button">Ordenar</button>
+        <button class="tab" id="toggle-filters" type="button">Filtros</button>
+        <button class="tab danger" id="logout" type="button">Sair</button>
+      </nav>
+
+      <section id="sort-panel" class="panel hidden">
+        <div class="panel-grid">
+          <label>1º critério
+            <select id="sort-1">
+              <option value="manual">Ordem manual</option>
+              <option value="category">Categoria</option>
+              <option value="priority">Prioridade</option>
+              <option value="time">Horário</option>
+              <option value="estimated">Hora estimada</option>
+              <option value="unfinished">Não finalizadas primeiro</option>
+              <option value="shortest">Menor tempo primeiro</option>
+              <option value="longest">Maior tempo primeiro</option>
+            </select>
+          </label>
+          <label>2º critério
+            <select id="sort-2">
+              <option value="none">Nenhum</option>
+              <option value="category">Categoria</option>
+              <option value="priority">Prioridade</option>
+              <option value="time">Horário</option>
+              <option value="estimated">Hora estimada</option>
+              <option value="unfinished">Não finalizadas primeiro</option>
+              <option value="shortest">Menor tempo primeiro</option>
+              <option value="longest">Maior tempo primeiro</option>
+              <option value="manual">Ordem manual</option>
+            </select>
+          </label>
+          <label>3º critério
+            <select id="sort-3">
+              <option value="none">Nenhum</option>
+              <option value="category">Categoria</option>
+              <option value="priority">Prioridade</option>
+              <option value="time">Horário</option>
+              <option value="estimated">Hora estimada</option>
+              <option value="unfinished">Não finalizadas primeiro</option>
+              <option value="shortest">Menor tempo primeiro</option>
+              <option value="longest">Maior tempo primeiro</option>
+              <option value="manual">Ordem manual</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section id="filters-panel" class="panel hidden">
+        <div class="panel-grid">
+          <label>Categoria
+            <select id="filter-category"><option value="all">Todas</option></select>
+          </label>
+          <label>Prioridade
+            <select id="filter-priority">
+              <option value="all">Todas</option>
+              <option value="baixa">Baixa</option>
+              <option value="media">Média</option>
+              <option value="alta">Alta</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </label>
+          <label>Status
+            <select id="filter-status">
+              <option value="all">Todos</option>
+              <option value="pendente">Pendente</option>
+              <option value="em_andamento">Em andamento</option>
+              <option value="pausada">Pausada</option>
+              <option value="finalizada">Finalizada</option>
+              <option value="atrasadas">Atrasadas</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="week-heading">
+        <div>
+          <h2 id="week-title">Semana</h2>
+          <p id="week-summary" class="summary-line"></p>
+        </div>
+      </section>
+
+      <section id="week-view" class="week-board"></section>
+      <section id="today-view" class="single-day hidden"></section>
+      <section id="categories-view" class="categories-view hidden"></section>
+    </section>
+  </main>
+
+  <dialog id="task-dialog" class="task-dialog">
+    <form id="task-form" method="dialog" class="dialog-card">
+      <div class="dialog-header">
+        <div>
+          <p class="eyebrow">Tarefa</p>
+          <h2 id="dialog-title">Nova tarefa</h2>
+        </div>
+        <button id="close-dialog" class="icon-btn" type="button" aria-label="Fechar">×</button>
+      </div>
+
+      <input type="hidden" id="task-id" />
+
+      <div class="form-grid two">
+        <label class="full">Título
+          <input id="task-title" required maxlength="120" placeholder="Ex.: Revisar projeto da cliente" />
+        </label>
+
+        <label class="full">Descrição opcional
+          <textarea id="task-description" rows="2" placeholder="Detalhes rápidos da tarefa"></textarea>
+        </label>
+
+        <label>Data
+          <input id="task-date" type="date" required />
+        </label>
+
+        <label>Horário fixo opcional
+          <input id="task-time" type="time" />
+        </label>
+
+        <label>Categoria
+          <select id="task-category" required></select>
+        </label>
+
+        <label>Prioridade
+          <select id="task-priority">
+            <option value="baixa">Baixa</option>
+            <option value="media" selected>Média</option>
+            <option value="alta">Alta</option>
+            <option value="urgente">Urgente</option>
+          </select>
+        </label>
+
+        <label>Duração estimada
+          <select id="task-estimated">
+            <option value="15">15 min</option>
+            <option value="30" selected>30 min</option>
+            <option value="45">45 min</option>
+            <option value="60">1h</option>
+            <option value="90">1h30</option>
+            <option value="120">2h</option>
+            <option value="180">3h</option>
+            <option value="custom">Personalizada</option>
+          </select>
+        </label>
+
+        <label id="custom-estimated-wrap" class="hidden">Personalizada em minutos
+          <input id="custom-estimated" type="number" min="0" step="5" placeholder="Ex.: 75" />
+        </label>
+
+        <label>Recorrência
+          <select id="task-recurrence">
+            <option value="nao_repetir">Não repetir</option>
+            <option value="todos_os_dias">Todos os dias</option>
+            <option value="toda_semana">Toda semana</option>
+            <option value="dias_especificos">Dias específicos</option>
+            <option value="todo_mes">Todo mês</option>
+            <option value="personalizada">Personalizada</option>
+          </select>
+        </label>
+
+        <label>Status
+          <select id="task-status">
+            <option value="pendente">Pendente</option>
+            <option value="em_andamento">Em andamento</option>
+            <option value="pausada">Pausada</option>
+            <option value="finalizada">Finalizada</option>
+          </select>
+        </label>
+
+        <label>Início real manual
+          <input id="manual-start" type="datetime-local" />
+        </label>
+
+        <label>Fim real manual
+          <input id="manual-end" type="datetime-local" />
+        </label>
+
+        <label>Tempo manual adicional, em minutos
+          <input id="manual-minutes" type="number" min="0" step="5" value="0" />
+        </label>
+
+        <label>Ordem manual
+          <input id="sort-order" type="number" step="1" value="0" />
+        </label>
+
+        <label class="full">Observações
+          <textarea id="task-notes" rows="2" placeholder="Anotações livres"></textarea>
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button class="danger ghost" id="delete-task" type="button">Excluir</button>
+        <span class="spacer"></span>
+        <button class="ghost" type="button" id="cancel-task">Cancelar</button>
+        <button class="primary" type="submit">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
