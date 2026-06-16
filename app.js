@@ -2,7 +2,7 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 
 // 1) Substitua pelos dados do seu projeto Supabase.
 // Supabase > Project Settings > API
-const SUPABASE_URL = 'https://umkspftltwqgktkpiedt.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://umkspftltwqgktkpiedt.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_hM7QWAXzPyz6PKXm-V2fVQ_LAJ5peYr';
 
 const isConfigured = !SUPABASE_URL.includes('COLE_AQUI') && !SUPABASE_ANON_KEY.includes('COLE_AQUI');
